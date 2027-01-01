@@ -1,3 +1,14 @@
+## Process lifecycle
+
+- Run long-lived servers and watchers in a persistent session such as tmux.
+- Do not background them in bounded commands without explicit detachment and cleanup.
+- After a timeout, inspect the process and endpoint before retrying or claiming failure.
+
+## Shared machine
+
+- Another build may run on this machine. Serve the app on port 3200, already set as PORT. Leave other ports alone.
+- Keep temporary files in /tmp/omg8179878538799794.
+
 ## Linux browser and WebGPU capture
 
 - Use the preinstalled `playwright-cli` executable from Actions or SSH.
