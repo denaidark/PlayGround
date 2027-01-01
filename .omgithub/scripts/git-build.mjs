@@ -38,9 +38,10 @@ export function commitBuild({ root, directory, temporary, repository, issue, run
     const put = (name, hash) => git(['update-index', '--add', '--cacheinfo', `100644,${hash},${name}`])
     for (const entry of entries) put(entry.name, git(['hash-object', '-w', entry.path]))
     const html = readFileSync(join(directory, 'index.html'), 'utf8')
+    const summary = /\/playground$/i.test(repository) && html.match(/<meta\b(?=[^>]*\bname\s*=\s*["']description["'])[^>]*\bcontent\s*=\s*(["'])(.*?)\1/is)
     const manifest = { version: 1, repository, issue_number: Number(issue), run_id: String(run), attempt: Number(attempt), generation: String(generation), source_commit: sourceCommit,
       title: (html.match(/<title[^>]*>([^<]*)<\/title>/i)?.[1] || 'Game').slice(0, 160),
-      description: '', skipped_files: skipped }
+      description: summary ? summary[2].trim().slice(0, 500) : '', skipped_files: skipped }
     put('.omgithub/deployment.json', git(['hash-object', '-w', '--stdin'], JSON.stringify(manifest)))
     const commit = git(['commit-tree', git(['write-tree']), '-p', remote || sourceCommit, '-m', `Publish static build for issue #${issue}\n\nRun: ${run}\nAttempt: ${attempt}\nGeneration: ${generation}\nSource: ${sourceCommit}`])
     command(['push', 'origin', `${commit}:refs/heads/${branch}`])

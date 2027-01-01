@@ -1,3 +1,4 @@
+import { activityRecorder } from './runner-watch.mjs'
 import { createV2Client, finishedV2Message } from './opencode-v2-api.mjs'
 import { collectSessionStats, finishStats } from './opencode-stats.mjs'
 import { spawn, spawnSync } from 'node:child_process'
@@ -230,6 +231,7 @@ export async function runModels({ binary, port, promptFile, logFile, exitFile, s
   const queue = candidates
   const routeList = Array.isArray(routes) ? routes : queue.map(() => 'direct')
   let sessionID = env.RESUME_SESSION_ID || '', child, interrupted = false, code = 1
+  const recordActivity = activityRecorder(directory, 'cli')
   const attempts = []
   // A spent free-model quota belongs to one egress: later rows with the same model and route
   // are pointless, while the same model behind WARP is a different egress and still gets a turn.
@@ -273,6 +275,7 @@ export async function runModels({ binary, port, promptFile, logFile, exitFile, s
             const row = JSON.parse(line)
             if (/^ses_[A-Za-z0-9]+$/.test(row.sessionID || '')) { sessionID = row.sessionID; observedSession = true }
             if (row.type === 'error') failure = row.error
+            recordActivity(row, sessionID)
           } catch {}
         }
         if (pending[name].length > 1024 * 1024) pending[name] = ''

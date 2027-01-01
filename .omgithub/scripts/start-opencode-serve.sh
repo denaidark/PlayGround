@@ -30,6 +30,11 @@ if [[ -n "$proxy" ]]; then
 else
   clean+=(-u HTTPS_PROXY -u HTTP_PROXY -u https_proxy -u http_proxy)
 fi
+# Direct Node scripts launched by OpenCode bypass the playwright-cli wrapper.
+hook="$HOME/.local/share/omgithub-playwright/wip-screenshot-hook.cjs"
+if [[ -f "$hook" ]]; then
+  clean+=(OMGITHUB_CAPTURE_WEB_DIR="$OPENCODE_WEB_DIR" NODE_OPTIONS="--require=$hook ${NODE_OPTIONS:-}")
+fi
 nohup "${clean[@]}" "$OPENCODE_BIN" serve --hostname 127.0.0.1 --port "$OPENCODE_WEB_PORT" >> "$OPENCODE_WEB_DIR/opencode.log" 2>&1 &
 echo $! > "$pidfile"
 printf '%s\n' "$proxy" > "$OPENCODE_WEB_DIR/opencode-proxy"
