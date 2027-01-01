@@ -264,7 +264,15 @@ async function serve() {
         return
       }
       if (req.url === '/omgithub/heartbeat') { await heartbeat(); res.end('ok'); return }
-      if (req.url === '/omgithub/reconcile') { await reconcile(); res.end('ok'); return }
+      if (req.url === '/omgithub/reconcile') {
+        // Only expose ordering and outcomes, never the transcript.
+        let projection = null
+        await reconcile(({ id, busy, messages }) => {
+          projection = { id, busy, messages: messages.map(({ id, type, outcome, error }) => ({ id, type, outcome, error: Boolean(error) })) }
+        })
+        res.end(JSON.stringify(projection))
+        return
+      }
       if (req.url === '/omgithub/deployment') { res.setHeader('content-type', 'application/json'); res.end(readFileSync(join(directory, 'deployment-status.json'), 'utf8')); return }
       if (isV2MainInterrupt(req.method, req.url, mainID())) { bridge.sessionID = mainID(); bridge.beforeInterrupt() }
       if (isV2MainPrompt(req.method, req.url, mainID())) {
@@ -351,10 +359,10 @@ async function serve() {
       finally { clearTimeout(deadline); terminateChildren(); writeFileSync(join(directory, 'lifecycle-shutdown.json'), JSON.stringify({ exitCode: process.exitCode || 0 })); process.exit(process.exitCode || 0) }
     })
   })
-  async function reconcile() {
+  async function reconcile(onSnapshot) {
     const id = mainID()
     if (!id || lifecycle.stopping) return
-    bridge.sessionID = id; await bridge.reconcile()
+    bridge.sessionID = id; await bridge.reconcile({ onSnapshot })
   }
   // Reconnect the event stream, not a checkpoint timer. Reconcile missed idle
   // events after reconnecting so the first quick response is not lost.

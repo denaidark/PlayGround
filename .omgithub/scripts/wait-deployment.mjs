@@ -1,3 +1,4 @@
+import { finishedV2Message } from './opencode-v2-api.mjs'
 import { readFileSync, writeFileSync, appendFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { setTimeout } from 'node:timers/promises'
@@ -17,7 +18,8 @@ export async function waitForDeployment({ directory, now = Date.now, pause = set
   const answered = new Set()
   let awaiting = null, reconciliationError
   while (now() < Math.min(awaiting ? awaiting.until : deadline, hardStop)) {
-    try { await reconcile(); reconciliationError = null }
+    let snapshot
+    try { snapshot = await reconcile(); reconciliationError = null }
     catch (error) { reconciliationError = error.message }
     const status = read('deployment-status.json')
     if (awaiting) {
@@ -30,6 +32,22 @@ export async function waitForDeployment({ directory, now = Date.now, pause = set
       }
       await pause(1000)
       continue
+    }
+    // A background shell can wake OpenCode after the CLI has exited. Follow
+    // only successors proven by the same newest-first session history.
+    if (target && completion.session_id && snapshot?.id === completion.session_id) {
+      const index = snapshot.messages.findIndex(m => m.type === 'assistant' && m.id === target)
+      if (index >= 0) {
+        const newer = snapshot.messages.slice(0, index)
+        const failure = newer.find(m => m.type === 'idle' && ['failed', 'interrupted'].includes(m.outcome))
+        if (failure && !snapshot.busy) throw new Error('Follow-up execution ' + failure.outcome)
+        const latest = finishedV2Message(snapshot)
+        if (!latest) { await pause(1000); continue }
+        if (latest !== target) {
+          log('Following newer delivery ' + latest + ' after ' + target)
+          target = latest
+        }
+      }
     }
     // An earlier turn may still be ready while the final completion is queued.
     const current = status && (target ? status.message_id === target : (!answered.size || (status.message_id && !answered.has(status.message_id))))
@@ -60,6 +78,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         if (!env.OPENCODE_CONTROL_PORT) return
         const response = await fetch(`http://127.0.0.1:${env.OPENCODE_CONTROL_PORT}/omgithub/reconcile`, { signal: AbortSignal.timeout(10000) })
         if (!response.ok) throw new Error(`Deployment reconciliation HTTP ${response.status}`)
+        return response.json()
       } })
     if (result.awaiting_reply) {
       writeFileSync(join(env.OPENCODE_WEB_DIR, 'awaiting-ended.json'), JSON.stringify({ message_id: result.message_id, ended_at: new Date().toISOString() }))

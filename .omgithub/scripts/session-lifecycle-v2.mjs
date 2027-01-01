@@ -44,10 +44,11 @@ export class V2LifecycleBridge {
     }
   }
 
-  async reconcile({ allowInterrupted = false } = {}) {
+  async reconcile({ allowInterrupted = false, onSnapshot } = {}) {
     const epoch = this.epoch
     const snapshot = await this.api.snapshot(this.sessionID)
     if (epoch !== this.epoch) return
+    onSnapshot?.(snapshot)
     if (snapshot.busy) {
       if (!this.busy && !allowInterrupted) await this.beforePrompt()
       return
