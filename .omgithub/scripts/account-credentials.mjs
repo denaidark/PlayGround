@@ -18,6 +18,8 @@ export function credentialWorkSettled(env) {
   if (existsSync(join(directory, 'active-validation.json'))) return false
   if (!existsSync(join(directory, 'main-model'))) return true
   if (!existsSync(join(directory, 'opencode-run.exit'))) return false
+  // A failed main turn never starts a delivery. Waiting for one would only delay the final checkpoint.
+  if (readFileSync(join(directory, 'opencode-run.exit'), 'utf8').trim() !== '0') return true
   try { return ['ready', 'failed'].includes(JSON.parse(readFileSync(join(directory, 'deployment-status.json'), 'utf8')).state) }
   catch { return true }
 }

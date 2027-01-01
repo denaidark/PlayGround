@@ -17,9 +17,8 @@ export async function prepareRequest(event, env, fetcher = fetch) {
   if (!['writers', 'everyone'].includes(access)) throw new Error('Set OPENCODE_ACCESS to writers or everyone.');
   const repository = env.GITHUB_REPOSITORY;
   if (!/^[\w.-]+\/[\w.-]+$/.test(repository || '') || event.repository?.full_name !== repository) throw new Error('Invalid issue repository.');
-  const manual = env.GITHUB_EVENT_NAME === 'workflow_dispatch';
-  if (!manual && (env.GITHUB_EVENT_NAME !== 'issues' || event.action !== 'opened')) return { approved: 'false' };
-  const number = Number(manual ? event.inputs?.issue_number : event.issue?.number);
+  if (env.GITHUB_EVENT_NAME !== 'workflow_dispatch') return { approved: 'false' };
+  const number = Number(event.inputs?.issue_number);
   if (!Number.isSafeInteger(number) || number < 1) throw new Error('Supply a valid issue number.');
   const reportRate = async response => {
     if (!env.OMGITHUB_CALLBACK_TOKEN) return
@@ -66,6 +65,7 @@ export async function prepareRequest(event, env, fetcher = fetch) {
   if (parsed.branchError || !parsed.request || !parsed.title) throw new Error(parsed.branchError || 'Supply an issue title and request.');
   const branch = await api(`/branches/${encodeURIComponent(parsed.targetRef)}`);
   if (!/^[a-f0-9]{40}$/.test(branch.commit?.sha || '')) throw new Error('The target branch has no valid commit.');
+  // The site starts the run on the target branch. Someone can also start it by hand from another one.
   if (env.GITHUB_REF !== `refs/heads/${parsed.targetRef}`) {
     await api('/actions/workflows/opencode.yml/dispatches', {
       method: 'POST',
@@ -83,9 +83,9 @@ export async function prepare(env = process.env, fetcher = fetch) {
   } catch (error) {
     const detail = String(error.message || 'Preparation failed').replace(/[\r\n\u0000-\u001f\u007f]/g, ' ').slice(0, 500);
     console.error(`OpenCode preparation: ${detail}`);
-    const repository = env.GITHUB_REPOSITORY;
-    if (/^[\w.-]+\/[\w.-]+$/.test(repository || '') && Number.isSafeInteger(event.issue?.number)) {
-      await fetcher(`${env.GITHUB_API_URL || 'https://api.github.com'}/repos/${repository}/issues/${event.issue.number}/comments`, {
+    const repository = env.GITHUB_REPOSITORY, number = Number(event.inputs?.issue_number);
+    if (/^[\w.-]+\/[\w.-]+$/.test(repository || '') && Number.isSafeInteger(number) && number > 0) {
+      await fetcher(`${env.GITHUB_API_URL || 'https://api.github.com'}/repos/${repository}/issues/${number}/comments`, {
         method: 'POST', headers: { Authorization: `Bearer ${env.GH_TOKEN}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ body: `OpenCode preparation failed. Check repository access and the selected branch in [the run log](${env.OMGITHUB_RUN_URL || `https://github.com/${repository}/actions/runs/${env.GITHUB_RUN_ID}`}).` }),
         signal: AbortSignal.timeout(30000), redirect: 'error',

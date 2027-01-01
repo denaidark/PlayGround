@@ -1,5 +1,5 @@
 // Start gameplay once without guessing between multiple controls or following links.
-export async function startForCapture(page, { enabled = true, selector = '', timeout = 3000 } = {}) {
+export async function startForCapture(page, { enabled = true, selector = '', timeout = 3000, clickTimeout = 2000 } = {}) {
   if (!enabled) return { clicked: false, reason: 'disabled' }
   const candidate = selector
     ? page.locator(selector)
@@ -19,12 +19,12 @@ export async function startForCapture(page, { enabled = true, selector = '', tim
     }
     if (matches.length > 1) return { clicked: false, reason: 'ambiguous' }
     if (matches.length === 1) {
-      try { await matches[0].click({ trial: true, timeout: 2000 }) }
+      try { await matches[0].click({ trial: true, timeout: clickTimeout }) }
       catch (error) {
         if (error.name === 'TimeoutError') return { clicked: false, reason: 'not-actionable' }
         throw error
       }
-      await matches[0].click({ timeout: 2000, noWaitAfter: true })
+      await matches[0].click({ timeout: clickTimeout, noWaitAfter: true })
       return { clicked: true }
     }
     if (Date.now() >= deadline) break

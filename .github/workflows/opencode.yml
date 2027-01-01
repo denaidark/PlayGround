@@ -1,9 +1,6 @@
 name: OpenCode
-run-name: "OpenCode #${{ github.event.issue.number || inputs.issue_number }}"
+run-name: "OpenCode #${{ inputs.issue_number }}"
 on:
-  issues:
-    types:
-      - opened
   workflow_dispatch:
     inputs:
       issue_number:
@@ -12,7 +9,7 @@ on:
         description: Existing issue to run
 permissions: {}
 concurrency:
-  group: opencode-issue-${{ github.repository }}-${{ github.event.issue.number || inputs.issue_number }}
+  group: opencode-issue-${{ github.repository }}-${{ inputs.issue_number }}
   cancel-in-progress: false
 jobs:
   prepare:
@@ -36,7 +33,7 @@ jobs:
         continue-on-error: true
         shell: bash
         env:
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.inputs.issue_number }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
           OMGITHUB_ORIGIN: ${{ vars.OMGITHUB_ORIGIN || 'https://omgithub.com' }}
         run: |
           /usr/bin/time -p node --input-type=module <<'NODE'
@@ -70,7 +67,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.inputs.issue_number }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
           OMGITHUB_ORIGIN: ${{ vars.OMGITHUB_ORIGIN || 'https://omgithub.com' }}
         run: |
           /usr/bin/time -p curl --fail-with-body --silent --show-error --retry 2 --retry-all-errors --max-time 15 \
@@ -92,7 +89,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.inputs.issue_number }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
           OMGITHUB_ORIGIN: ${{ vars.OMGITHUB_ORIGIN || 'https://omgithub.com' }}
         run: |
           sequence=$(/usr/bin/time -p node -p 'Date.now()')
@@ -105,7 +102,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-          ISSUE_NUMBER: ${{ github.event.issue.number || github.event.inputs.issue_number }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
           OMGITHUB_ORIGIN: ${{ vars.OMGITHUB_ORIGIN || 'https://omgithub.com' }}
           OUTCOME: ${{ job.status }}
         run: |
@@ -119,8 +116,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: /usr/bin/time -p node .omgithub/scripts/run-slots.mjs
-    # A new Colab issue runs in the user's own Colab runtime.
-    if: github.event_name == 'workflow_dispatch' || (github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'OpenCode') && !contains(github.event.issue.body, '"host":"colab"'))
     concurrency:
       group: omgithub-runner-admission-${{ github.repository }}
       cancel-in-progress: false
@@ -523,6 +518,12 @@ jobs:
             printf '\n' >> "$PROJECT_DIR/Agents.md"
             cat "$template" >> "$PROJECT_DIR/Agents.md"
           }
+
+          # Another build may run on the same Colab machine, so this one has its own port and temporary folder.
+          if [[ "${OMGITHUB_HOST:-}" == colab ]]; then
+            printf '\n## Shared machine\n\n- Another build may run on this machine. Serve the app on port %s, already set as PORT. Leave other ports alone.\n- Keep temporary files in %s.\n' \
+              "$APP_PORT" "${TMPDIR:-/tmp}" >> "$PROJECT_DIR/Agents.md"
+          fi
 
           # Match issue labels and request hashtags to template stems generically.
           template_keys="$(node -e '

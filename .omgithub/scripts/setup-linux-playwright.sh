@@ -14,7 +14,8 @@ APT
 # leaving the run without a heartbeat. Continue without the GPU stack rather than hang the build.
 /usr/bin/time -p timeout --kill-after=10s 900s sudo -n apt-get install -y mesa-vulkan-drivers vulkan-tools xvfb xauth lsof \
   || { echo '::warning title=Playwright GPU packages::apt-get install did not finish in 15 minutes; continuing without mesa-vulkan-drivers'; sudo -n dpkg --configure -a || true; }
-/usr/bin/time -p npm install --prefix "$runtime" --no-save --no-package-lock @playwright/cli@0.1.19 playwright
+# playwright-cli opens the browser of its own Playwright version, so install exactly that one.
+/usr/bin/time -p npm install --prefix "$runtime" --no-save --no-package-lock @playwright/cli@0.1.19 playwright@1.63.0-alpha-2026-08-31
 /usr/bin/time -p "$runtime/node_modules/.bin/playwright" install --with-deps chromium
 /usr/bin/time -p tee "$runtime/linux.json" >/dev/null <<JSON
 {

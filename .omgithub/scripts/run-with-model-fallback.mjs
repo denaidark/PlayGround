@@ -2,6 +2,7 @@ import { createV2Client, finishedV2Message } from './opencode-v2-api.mjs'
 import { collectSessionStats, finishStats } from './opencode-stats.mjs'
 import { spawn, spawnSync } from 'node:child_process'
 import { appendFileSync, openSync, writeSync, closeSync, readFileSync, writeFileSync, renameSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -103,6 +104,28 @@ export function fusionAuthFailure(model, error) {
   return status === 401 || status === 403 || /HTTP 40[13]|unauthori[sz]ed|forbidden|invalid api key/i.test(text)
 }
 
+// Fusion also writes titles and summaries (compaction) for sessions that run on another model.
+// When it fails there, the session's own model takes over that work.
+export function fusionHelperFailure(model, error) {
+  return model !== fusionModel && !!error && typeof error === 'object' && /Copilot \/(?:auto|models|responses)|\bFusion\b/.test(String(error.message || ''))
+}
+export async function dropFusionHelpers(env = process.env, { restart = null, binary = '' } = {}) {
+  const file = join(env.HOME || homedir(), '.config/opencode/opencode.json')
+  try {
+    const config = JSON.parse(readFileSync(file, 'utf8'))
+    if (config.small_model === fusionModel) delete config.small_model
+    for (const name of ['title', 'compaction']) if (config.agents?.[name]?.model === fusionModel) delete config.agents[name].model
+    writeFileSync(file + '.tmp', JSON.stringify(config)); renameSync(file + '.tmp', file)
+  } catch { return false }
+  if (binary) env.OPENCODE_BIN = binary
+  return (restart || (() => restartServer(env)))()
+}
+function restartServer(env) {
+  let proxy = ''
+  try { proxy = readFileSync(join(env.OPENCODE_WEB_DIR, 'opencode-proxy'), 'utf8').trim() } catch {}
+  return spawnSync('bash', [join(env.RUNTIME_DIR, 'scripts/start-opencode-serve.sh'), proxy, '--wait'], { env, stdio: 'inherit', timeout: 120000 }).status === 0
+}
+
 // Ask the server for a shared lease after the account token is rejected, then restart
 // the OpenCode server so the Fusion plugin picks up the new credentials and upstream.
 export async function switchToSharedFusion(env = process.env, { request = fetch, restart = null, binary = '' } = {}) {
@@ -125,13 +148,7 @@ export async function switchToSharedFusion(env = process.env, { request = fetch,
   env.FUSION_ROUTE = 'shared'
   if (env.GITHUB_ENV) appendFileSync(env.GITHUB_ENV, 'FUSION_ROUTE=shared\n')
   if (binary) env.OPENCODE_BIN = binary
-  const doRestart = restart || (() => {
-    let proxy = ''
-    try { proxy = readFileSync(join(env.OPENCODE_WEB_DIR, 'opencode-proxy'), 'utf8').trim() } catch {}
-    const result = spawnSync('bash', [join(env.RUNTIME_DIR, 'scripts/start-opencode-serve.sh'), proxy, '--wait'], { env, stdio: 'inherit', timeout: 120000 })
-    return result.status === 0
-  })
-  try { return await doRestart() } catch { return false }
+  try { return await (restart || (() => restartServer(env)))() } catch { return false }
 }
 
 export function fusionFallbackError(model, error) {
@@ -158,6 +175,10 @@ export async function terminalAttemptOutcome({ api, sessionID, started, pause = 
       const terminal = snapshot.messages?.find(message => ['idle', 'assistant', 'user'].includes(message.type))
       // Reject an earlier turn's successful idle marker while projections catch up.
       if (!snapshot.busy && terminal?.type === 'idle' && Number(terminal.time?.created) >= started) {
+        // A chat message sent during the turn adds an empty "succeeded" marker right after the failed one.
+        const rest = snapshot.messages.slice(snapshot.messages.indexOf(terminal))
+        const sinceReply = rest.slice(0, rest.findIndex(message => ['assistant', 'user'].includes(message.type)))
+        if (terminal.outcome === 'succeeded' && sinceReply.some(message => message.type === 'idle' && message.outcome === 'failed' && Number(message.time?.created) >= started)) return { outcome: 'failed' }
         if (terminal.outcome === 'succeeded' && finishedV2Message(snapshot)) return { outcome: 'succeeded', message_id: finishedV2Message(snapshot), finished_at: terminal.time.created }
         if (['failed', 'interrupted'].includes(terminal.outcome)) return { outcome: terminal.outcome }
       }
@@ -198,7 +219,7 @@ export function proxyDrop({ env = process.env, binary, logFile }) {
     child.on('close', status => { closeSync(fd); done(status === 0) })
   })
 }
-export async function runModels({ binary, port, promptFile, logFile, exitFile, selected, models = modelCandidates(selected), routes = null, env = process.env, api = env.OPENCODE_PASSWORD ? createV2Client({ base: `http://127.0.0.1:${port}`, password: env.OPENCODE_PASSWORD }) : null, dropProxy, lazyProxy = lazyProxySetup({ env, binary, logFile }) }) {
+export async function runModels({ binary, port, promptFile, logFile, exitFile, selected, models = modelCandidates(selected), routes = null, env = process.env, api = env.OPENCODE_PASSWORD ? createV2Client({ base: `http://127.0.0.1:${port}`, password: env.OPENCODE_PASSWORD }) : null, dropProxy, dropHelpers = () => dropFusionHelpers(env, { binary }), lazyProxy = lazyProxySetup({ env, binary, logFile }) }) {
   const directory = dirname(logFile), prompt = readFileSync(promptFile, 'utf8')
   const requiredShared = env.FUSION_REQUIRE_SHARED === 'true'
   if (requiredShared && env.FUSION_ROUTE !== 'shared') throw new Error('Required shared Fusion route unavailable')
@@ -213,7 +234,7 @@ export async function runModels({ binary, port, promptFile, logFile, exitFile, s
   // A spent free-model quota belongs to one egress: later rows with the same model and route
   // are pointless, while the same model behind WARP is a different egress and still gets a turn.
   const spentEgress = new Set(), spentModels = new Set()
-  let fusionSwitched = false, dropped = false, warpStarted = false
+  let fusionSwitched = false, helpersDropped = false, dropped = false, warpStarted = false
   const stop = signal => { interrupted = true; child?.kill(signal) }
   const onTerm = () => stop('SIGTERM'), onInt = () => stop('SIGINT')
   process.on('SIGTERM', onTerm); process.on('SIGINT', onInt)
@@ -292,6 +313,14 @@ export async function runModels({ binary, port, promptFile, logFile, exitFile, s
         if (ok) warpStarted = false
         writeFileSync(join(directory, 'model-attempts.json'), JSON.stringify(attempts))
         if (ok) { appendFileSync(logFile, `[model-fallback] Proxy dropped; retrying ${model}.\n`); index--; continue }
+      }
+      if (code !== 0 && !interrupted && !helpersDropped && fusionHelperFailure(model, failure)) {
+        helpersDropped = true
+        appendFileSync(logFile, '[model-fallback] Fusion could not summarize this session; ' + model + ' now does it itself.\n')
+        const ok = await Promise.resolve(dropHelpers()).catch(() => false)
+        attempts.at(-1).fusion_helpers = ok ? 'dropped' : 'failed'
+        writeFileSync(join(directory, 'model-attempts.json'), JSON.stringify(attempts))
+        if (ok) { index--; continue }
       }
       if (code !== 0 && !interrupted && !fusionSwitched && env.FUSION_ROUTE === 'own' && fusionAuthFailure(model, failure)) {
         fusionSwitched = true
