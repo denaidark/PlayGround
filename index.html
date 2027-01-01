@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#07101a">
+  <title>STARCRAFT 3D — Frontier Siege</title>
+  <meta name="description" content="A complete single-player 3D real-time strategy skirmish. Build your base, harvest minerals, raise an army and destroy the Swarm.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%2308101c'/%3E%3Cpath d='M24 6l13 7v14c0 8-6 12-13 15-7-3-13-7-13-15V13z' fill='%232c78e0'/%3E%3Cpath d='M24 13l7 4v8c0 4-3 7-7 9-4-2-7-5-7-9v-8z' fill='%2363dcff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <div id="viewport"><canvas id="game-canvas" aria-label="Starcraft 3D game view"></canvas></div>
+  <div id="vignette"></div>
+  <div id="selection-box" class="hidden"></div>
+
+  <!-- ============================================ IN-GAME HUD -->
+  <div id="hud" class="hidden" aria-live="off">
+    <header id="topbar">
+      <div class="topbar-left">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><path d="M24 4l17 9v15c0 10-8 14-17 17C15 42 7 38 7 28V13z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M24 12l9 5v10c0 5-4 8-9 10-5-2-9-5-9-10V17z" fill="currentColor" opacity=".85"/><path d="M19 24l4 4 7-8" fill="none" stroke="#06111d" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-text">
+          <b>TERRAN DOMINION</b>
+          <span>SECTOR K-7 · FRONTIER SIEGE</span>
+        </div>
+      </div>
+      <div class="resources">
+        <div class="res-block" id="res-minerals" title="Minerals — harvested by SCVs from blue crystal fields">
+          <span class="res-icon mineral" id="ic-mineral"></span>
+          <div class="res-data"><b id="val-minerals">0</b><span>MINERALS</span></div>
+        </div>
+        <div class="res-block" id="res-gas" title="Vespene Gas — requires a Refinery on a geyser">
+          <span class="res-icon gas" id="ic-gas"></span>
+          <div class="res-data"><b id="val-gas">0</b><span>VESPENE</span></div>
+        </div>
+        <div class="res-block" id="res-supply" title="Supply — build Supply Depots for more">
+          <span class="res-icon supply" id="ic-supply"></span>
+          <div class="res-data"><b id="val-supply">0/0</b><span>SUPPLY</span></div>
+        </div>
+      </div>
+      <div class="topbar-center">
+        <div class="timer-block">
+          <span class="tiny-label">MISSION TIME</span>
+          <b id="val-timer">00:00</b>
+        </div>
+        <div class="timer-sep"></div>
+        <div class="timer-block wave">
+          <span class="tiny-label">NEXT SWARM STRIKE</span>
+          <b id="val-wave">00:00</b>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="btn-sound" class="icon-btn" title="Toggle sound (N)" aria-label="Toggle sound"></button>
+        <button id="btn-help" class="icon-btn" title="Field manual (F1)" aria-label="Field manual"></button>
+        <button id="btn-pause" class="icon-btn" title="Pause (P)" aria-label="Pause"></button>
+      </div>
+    </header>
+
+    <aside id="objective-panel">
+      <div class="panel-kicker"><span class="live-dot"></span> OPERATION IRON VEIL</div>
+      <div class="objective-title">Destroy all Swarm structures</div>
+      <div class="objective-progress">
+        <span id="val-enemy-bld">5</span>
+        <div class="enemy-pips" id="enemy-pips"></div>
+      </div>
+      <div class="objective-sub" id="val-difficulty">VETERAN</div>
+      <div id="advisor" class="advisor">
+        <div class="advisor-portrait" id="advisor-icon"></div>
+        <div class="advisor-body">
+          <span class="advisor-name">FIELD ADVISOR</span>
+          <p id="advisor-text">Select your SCVs, then right-click the blue mineral crystals to begin harvesting.</p>
+        </div>
+      </div>
+    </aside>
+
+    <div id="alerts"></div>
+    <div id="wave-banner"><span class="wave-skull" id="wave-skull"></span><div><b>SWARM STRIKE INBOUND</b><span id="wave-banner-sub">Hostiles are moving on your base — brace for contact.</span></div></div>
+    <div id="under-attack"><span id="ua-icon"></span> <b>BASE UNDER ATTACK</b><span id="ua-text"></span></div>
+    <div id="target-hint" class="hidden"></div>
+
+    <footer id="bottom-hud">
+      <section class="hud-panel minimap-panel">
+        <div class="panel-head"><span>MINIMAP</span><span class="panel-meta" id="minimap-meta">SECTOR K-7</span></div>
+        <div class="minimap-wrap">
+          <canvas id="minimap" width="420" height="420"></canvas>
+          <div class="minimap-corner tl"></div><div class="minimap-corner tr"></div><div class="minimap-corner bl"></div><div class="minimap-corner br"></div>
+        </div>
+      </section>
+
+      <section class="hud-panel selection-panel">
+        <div class="panel-head"><span id="sel-head">SELECTION</span><span class="panel-meta" id="sel-meta"></span></div>
+        <div id="selection-content">
+          <div class="sel-empty">
+            <span class="sel-empty-icon" id="sel-empty-icon"></span>
+            <div>
+              <b>NO UNIT SELECTED</b>
+              <p>Left-click a unit or drag a box to select. Right-click to move, attack or harvest.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="hud-panel command-panel">
+        <div class="panel-head"><span>COMMAND</span><span class="panel-meta" id="cmd-meta">STANDBY</span></div>
+        <div id="command-grid" class="command-grid"></div>
+        <div id="cmd-tip">Select a unit or structure to view its commands.</div>
+      </section>
+    </footer>
+  </div>
+
+  <!-- ============================================ START SCREEN -->
+  <div id="start-screen" class="overlay start-screen">
+    <div class="start-top">
+      <div class="start-brand"><span class="start-brand-mark"></span> TERRAN FRONTIER COMMAND <i>/</i> SECTOR K-7</div>
+      <div class="start-status"><span class="live-dot"></span> TACTICAL NET ONLINE</div>
+    </div>
+    <div class="start-main">
+      <div class="start-copy">
+        <div class="eyebrow">A 3D REAL-TIME STRATEGY SKIRMISH</div>
+        <h1 class="title">
+          <span class="title-star">STARCRAFT</span>
+          <span class="title-3d">3D</span>
+        </h1>
+        <div class="subtitle"><span>FRONTIER</span><i>//</i><span>SIEGE</span></div>
+        <p class="lede">The Swarm has burrowed into the Iron Valley. Establish your base, harvest the crystal fields, raise a strike force and tear out the Hive before its broods overrun the frontier.</p>
+
+        <div class="difficulty-row">
+          <div class="difficulty-head"><span>SELECT THREAT LEVEL</span><span class="rule"></span></div>
+          <div class="difficulty-cards" id="difficulty-cards" role="radiogroup" aria-label="Difficulty">
+            <button class="diff-card" data-diff="recruit" role="radio" aria-checked="false">
+              <span class="diff-tag">FORGIVING</span><b>RECRUIT</b><em>Slower strikes · richer start</em>
+            </button>
+            <button class="diff-card active" data-diff="veteran" role="radio" aria-checked="true">
+              <span class="diff-tag">STANDARD</span><b>VETERAN</b><em>The intended campaign</em>
+            </button>
+            <button class="diff-card" data-diff="commander" role="radio" aria-checked="false">
+              <span class="diff-tag">BRUTAL</span><b>COMMANDER</b><em>Relentless hardened broods</em>
+            </button>
+          </div>
+        </div>
+
+        <div class="service-record" id="service-record" aria-live="polite">
+          <span class="sr-label">SERVICE RECORD</span>
+          <span id="service-record-text">NO DEPLOYMENTS YET</span>
+        </div>
+
+        <div class="start-cta">
+          <button id="btn-start" class="btn-primary"><span class="btn-primary-icon" id="start-play-icon"></span><span><b>DEPLOY TO FRONTIER</b><em>Launch Operation Iron Veil</em></span></button>
+          <div class="start-note">Single-player · Real-time strategy · 10–15 min skirmish<br>No download. Everything you see is rendered live in 3D.</div>
+        </div>
+      </div>
+
+      <div class="start-side">
+        <div class="briefing-card">
+          <div class="briefing-head"><span class="briefing-icon" id="briefing-icon"></span><div><b>FIELD BRIEFING</b><span>READ BEFORE DEPLOYMENT</span></div></div>
+          <ul class="briefing-list">
+            <li><span class="step">01</span><div><b>Harvest</b>Select SCVs (<kbd>drag</kbd>) and <kbd>right-click</kbd> blue minerals. Build a <strong>Refinery</strong> on a green geyser for gas.</div></li>
+            <li><span class="step">02</span><div><b>Build &amp; train</b>With an SCV selected, use the command card (<kbd>Z</kbd>–<kbd>N</kbd>). Raise a <strong>Supply Depot</strong> before you hit the supply cap, then a <strong>Barracks</strong> and <strong>Factory</strong>.</div></li>
+            <li><span class="step">03</span><div><b>Command</b><kbd>Right-click</kbd> to move, attack or interact. <kbd>A</kbd> + click for attack-move. Drag to box-select, <kbd>Shift</kbd> to add.</div></li>
+            <li><span class="step">04</span><div><b>Conquer</b>Survive the swarm strikes, march northeast and destroy the <strong>Hive</strong>, <strong>Spawning Pool</strong> and <strong>Hydralisk Den</strong>. Lose all your structures and the frontier falls.</div></li>
+          </ul>
+          <div class="briefing-keys">
+            <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Pan</span>
+            <span><kbd>Q</kbd><kbd>E</kbd> Rotate</span>
+            <span><kbd>Wheel</kbd> Zoom</span>
+            <span><kbd>Space</kbd> Base</span>
+            <span><kbd>Ctrl</kbd>+<kbd>1–5</kbd> Groups</span>
+            <span><kbd>P</kbd> Pause</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="start-footer">
+      <span>ORIGINAL FAN-MADE HOMAGE · PROCEDURAL 3D · NO EXTERNAL ASSETS</span>
+      <span>v1.0 // BUILD 2026.01</span>
+    </div>
+  </div>
+
+  <!-- ============================================ PAUSE -->
+  <div id="pause-screen" class="overlay modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-kicker">TACTICAL LINK SUSPENDED</div>
+      <h2>OPERATION <span>PAUSED</span></h2>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn-primary small"><span class="btn-primary-icon" id="resume-icon"></span><span><b>RESUME OPERATION</b><em>Back to the fight</em></span></button>
+        <button id="btn-pause-help" class="btn-ghost">FIELD MANUAL</button>
+        <button id="btn-pause-restart" class="btn-ghost">RESTART MISSION</button>
+        <button id="btn-pause-quit" class="btn-ghost danger">ABORT TO TITLE</button>
+      </div>
+      <div class="modal-hint"><kbd>P</kbd> or <kbd>Esc</kbd> to resume</div>
+    </div>
+  </div>
+
+  <!-- ============================================ FIELD MANUAL -->
+  <div id="help-screen" class="overlay modal-overlay hidden">
+    <div class="modal-card wide">
+      <div class="modal-kicker">FIELD MANUAL // CONTROLS &amp; TACTICS</div>
+      <h2>HOW TO <span>COMMAND</span></h2>
+      <div class="manual-grid">
+        <div class="manual-section">
+          <h3>CAMERA</h3>
+          <p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows <span>Pan</span></p>
+          <p><kbd>Q</kbd><kbd>E</kbd> <span>Rotate view</span></p>
+          <p><kbd>Mouse wheel</kbd> <span>Zoom</span></p>
+          <p><kbd>Middle drag</kbd> <span>Drag camera</span></p>
+          <p><kbd>Minimap click</kbd> <span>Jump camera</span></p>
+          <p><kbd>Space</kbd> <span>Center on Command Center</span></p>
+        </div>
+        <div class="manual-section">
+          <h3>SELECTION &amp; ORDERS</h3>
+          <p><kbd>Left click</kbd> <span>Select unit / structure</span></p>
+          <p><kbd>Left drag</kbd> <span>Box-select units</span></p>
+          <p><kbd>Shift</kbd> + click/drag <span>Add to selection</span></p>
+          <p><kbd>Right click</kbd> <span>Context order</span></p>
+          <p><kbd>A</kbd> + click <span>Attack-move</span></p>
+          <p><kbd>M</kbd> + click <span>Smart command (touch friendly)</span></p>
+          <p><kbd>S</kbd> <span>Stop</span> &nbsp; <kbd>Tab</kbd> <span>Idle SCV</span></p>
+          <p><kbd>Ctrl</kbd>+<kbd>1–5</kbd> / <kbd>1–5</kbd> <span>Assign / recall group</span></p>
+        </div>
+        <div class="manual-section">
+          <h3>ECONOMY &amp; TECH</h3>
+          <p><b>Minerals</b> <span>SCVs carry 8 per trip from blue crystals.</span></p>
+          <p><b>Vespene</b> <span>Build a Refinery on a green geyser, then right-click it with SCVs.</span></p>
+          <p><b>Supply</b> <span>Command Center gives 10; each Supply Depot gives 8.</span></p>
+          <p><b>Tech</b> <span>Barracks unlocks Factory &amp; Missile Turret.</span></p>
+          <p><b>Rally</b> <span>Select a production building and right-click the ground or a mineral field.</span></p>
+          <p><b>Construction</b> <span>SCVs walk to the site and build. Right-click an unfinished structure with an SCV to resume work.</span></p>
+        </div>
+        <div class="manual-section">
+          <h3>ROSTER</h3>
+          <p><b>SCV</b> <span>Harvests, builds, repairs nothing — keep them safe.</span></p>
+          <p><b>Marine</b> <span>50m · Cheap all-round infantry.</span></p>
+          <p><b>Marauder</b> <span>100m 25g · Tough heavy infantry.</span></p>
+          <p><b>Siege Tank</b> <span>150m 125g · Long-range splash artillery.</span></p>
+          <p><b>Swarm</b> <span>Zerglings swarm, Hydralisks shoot, Ultralisks crush. Spore Colonies guard the Hive.</span></p>
+        </div>
+      </div>
+      <div class="modal-actions row"><button id="btn-help-close" class="btn-primary small"><span><b>CLOSE MANUAL</b><em>Return to the operation</em></span></button></div>
+    </div>
+  </div>
+
+  <!-- ============================================ END SCREEN -->
+  <div id="end-screen" class="overlay modal-overlay hidden">
+    <div class="modal-card end-card">
+      <div class="end-emblem" id="end-emblem"></div>
+      <div class="modal-kicker" id="end-kicker">AFTER-ACTION REPORT</div>
+      <h2 id="end-title">VICTORY</h2>
+      <p id="end-desc" class="end-desc"></p>
+      <div class="stats-grid" id="end-stats"></div>
+      <div class="modal-actions row">
+        <button id="btn-again" class="btn-primary small"><span class="btn-primary-icon" id="again-icon"></span><span><b>PLAY AGAIN</b><em>Redeploy at the same threat level</em></span></button>
+        <button id="btn-title" class="btn-ghost">CHANGE THREAT LEVEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================ LOADING / ERROR -->
+  <div id="loading-screen" class="overlay loading-screen">
+    <div class="loader-wrap">
+      <div class="loader-ring"></div>
+      <div class="loader-title">STARCRAFT <span>3D</span></div>
+      <div class="loader-text" id="loading-text">CALIBRATING TACTICAL DISPLAY…</div>
+    </div>
+  </div>
+</div>
+<script type="module" src="js/game.js"></script>
+<script>
+  // Friendly fallback if modules fail or WebGL is unavailable.
+  window.addEventListener('error', (e) => {
+    const l = document.getElementById('loading-text');
+    if (l && !window.__sc3dReady) l.textContent = 'FAILED TO INITIALIZE: ' + (e.message || 'unknown error');
+  });
+  setTimeout(() => {
+    if (!window.__sc3dReady) {
+      const l = document.getElementById('loading-text');
+      if (l && l.textContent.indexOf('FAILED') !== 0) l.textContent = 'STILL BUILDING THE BATTLEFIELD… (software rendering may take a moment)';
+    }
+  }, 7000);
+</script>
+</body>
+</html>
