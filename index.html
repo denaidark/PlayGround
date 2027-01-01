@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e13" />
+  <title>IMPACT LAB — Crash Dynamics Simulator</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%230b1015'/%3E%3Cpath d='M9 30 16.5 9h7L31 30h-6l-1.2-3.6h-7.6L15 30H9Zm6.2-8.3h4.8L17.6 14l-2.4 7.7Z' fill='%23d6ff3f'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="stage" aria-label="Top-down crash test proving ground"></canvas>
+    <div class="screen-vignette" aria-hidden="true"></div>
+    <div class="screen-grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <div class="brand" aria-label="Impact Lab">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M7 29.5 15.5 8h9L33 29.5h-7.4l-1.4-4.2h-8.4l-1.4 4.2H7Z" fill="currentColor" opacity=".16"/>
+            <path d="M12.2 27.2 18.1 11h3.8l5.9 16.2h-4.3l-1.1-3.4h-5l-1.1 3.4h-4.1Zm6.5-6.7h3.2l-1.6-4.9-1.6 4.9Z" fill="currentColor"/>
+            <path d="M28.5 7h4.3l-2.4 7.2h-4.2L28.5 7Z" fill="#0b1015"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">IMPACT<span>LAB</span></div>
+          <div class="brand-sub">CRASH DYNAMICS SIMULATOR</div>
+        </div>
+      </div>
+
+      <nav class="scenario-tabs" id="scenarioTabs" aria-label="Test scenarios">
+        <button class="tab active" data-scn="frontal" type="button"><span class="tab-num">01</span><span class="tab-name">FRONTAL <b>64</b></span></button>
+        <button class="tab" data-scn="pole" type="button"><span class="tab-num">02</span><span class="tab-name">POLE <b>56</b></span></button>
+        <button class="tab" data-scn="tbone" type="button"><span class="tab-num">03</span><span class="tab-name">T-BONE <b>50</b></span></button>
+        <button class="tab" data-scn="pileup" type="button"><span class="tab-num">04</span><span class="tab-name">PILEUP <b>72</b></span></button>
+        <button class="tab" data-scn="sandbox" type="button"><span class="tab-num">05</span><span class="tab-name">SANDBOX</span></button>
+      </nav>
+
+      <div class="top-actions">
+        <button id="btnSlow" class="tool-btn" type="button" aria-label="Toggle slow motion" aria-pressed="false" title="Slow motion (T)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2V8l4.2-3.5L12 1v2Z" fill="currentColor"/><path d="M11 8h2v5.2l3.2 1.9-1 1.7L11 14.3V8Z" fill="currentColor"/></svg>
+          <span class="tool-label">SLOW-MO</span>
+        </button>
+        <button id="btnCamera" class="tool-btn" type="button" aria-label="Toggle chase camera" aria-pressed="false" title="Chase camera (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h1.8l1.1-1.7h7.2L16.7 5h1.8A2.5 2.5 0 0 1 21 7.5v9A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5v-9Zm9 2.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm0 2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z" fill="currentColor"/></svg>
+          <span class="tool-label">CAM</span>
+        </button>
+        <button id="btnSound" class="tool-btn" type="button" aria-label="Toggle sound" aria-pressed="true" title="Sound">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.3l4.7 4V5.5l-4.7 4H4Zm11.2-.9a5 5 0 0 1 0 6.8l1.4 1.4a7 7 0 0 0 0-9.6l-1.4 1.4Zm2.6-2.8a9 9 0 0 1 0 12.4L19.2 17a7.2 7.2 0 0 0 0-10l-1.4-1.2Z" fill="currentColor"/></svg>
+          <span class="tool-label">SOUND</span>
+        </button>
+        <button id="btnReset" class="tool-btn tool-btn-accent" type="button" aria-label="Reset test" title="Reset test (R)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5.5 5.5 0 1 1-5.4 6.6H4.4A7.7 7.7 0 1 0 12 5Z" fill="currentColor"/></svg>
+          <span class="tool-label">RESET</span>
+        </button>
+      </div>
+    </header>
+
+    <aside class="panel panel-left" id="livePanel" aria-label="Live telemetry">
+      <div class="lp-head">
+        <span class="live-pill"><i></i>LIVE</span>
+        <span id="testTag">TEST 01 · TELEMETRY</span>
+        <span class="mode-pill" id="modePill">AUTO</span>
+      </div>
+      <h1 class="scenario-title" id="scenarioTitle">FULL-WIDTH FRONTAL</h1>
+      <p class="scenario-desc" id="scenarioDesc">Deliver a square 64 km/h hit and watch the front structure fold.</p>
+
+      <div class="speed-row">
+        <div class="speed-main">
+          <div class="micro-label">SPEED</div>
+          <div class="speed-value"><span id="speedVal">0</span><small>KM/H</small></div>
+        </div>
+        <div class="speed-target">
+          <div class="micro-label">TARGET</div>
+          <div class="target-value"><span id="targetVal">64</span><small>KM/H</small></div>
+        </div>
+      </div>
+      <div class="seg-bar" id="speedBar" aria-hidden="true"></div>
+
+      <div class="metric-grid">
+        <div class="metric">
+          <span class="micro-label">PEAK DECEL</span>
+          <strong><span id="gVal">0.0</span><small>G</small></strong>
+        </div>
+        <div class="metric">
+          <span class="micro-label">DELTA-V</span>
+          <strong><span id="dvVal">0</span><small>KM/H</small></strong>
+        </div>
+        <div class="metric">
+          <span class="micro-label">MAX CRUSH</span>
+          <strong><span id="crushVal">0</span><small>MM</small></strong>
+        </div>
+      </div>
+
+      <div class="integrity">
+        <div class="integrity-head">
+          <span class="micro-label">STRUCTURE INTEGRITY</span>
+          <strong id="integrityVal">100%</strong>
+        </div>
+        <div class="integrity-track"><i id="integrityFill"></i></div>
+      </div>
+      <div class="lp-foot">
+        <span class="hint-key">W</span><span>take the wheel anytime</span>
+      </div>
+    </aside>
+
+    <div class="combo-badge" id="comboBadge" aria-live="polite">
+      <span class="combo-label">CHAIN REACTION</span>
+      <strong id="comboVal">×2</strong>
+      <div class="combo-track"><i id="comboFill"></i></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="slowmo-flag" id="slowFlag"><i></i>SLOW MOTION <b>0.32×</b></div>
+
+    <aside class="panel panel-right status-panel active" id="statusPanel" aria-label="Vehicle damage status">
+      <div class="sp-head">
+        <span>VEHICLE STATUS</span>
+        <span class="sp-car" id="statusCarName">VANTA R · SEDAN</span>
+      </div>
+      <div class="score-line">
+        <span class="micro-label">CARNAGE SCORE</span>
+        <strong id="liveScore">0</strong>
+      </div>
+      <div class="status-bars" id="statusBars">
+        <div class="status-row" data-part="front"><div class="status-label"><span>FRONT STRUCTURE</span><b>0%</b></div><div class="status-track"><i></i></div></div>
+        <div class="status-row" data-part="rear"><div class="status-label"><span>REAR STRUCTURE</span><b>0%</b></div><div class="status-track"><i></i></div></div>
+        <div class="status-row" data-part="left"><div class="status-label"><span>LEFT SIDE</span><b>0%</b></div><div class="status-track"><i></i></div></div>
+        <div class="status-row" data-part="right"><div class="status-label"><span>RIGHT SIDE</span><b>0%</b></div><div class="status-track"><i></i></div></div>
+        <div class="status-row" data-part="cabin"><div class="status-label"><span>CABIN INTRUSION</span><b>0%</b></div><div class="status-track"><i></i></div></div>
+      </div>
+      <div class="occupant">
+        <div class="occ-head"><span class="micro-label">OCCUPANT LOAD</span><strong id="occLevel">STANDBY</strong></div>
+        <div class="occ-track"><i id="occFill"></i></div>
+      </div>
+      <div class="sp-foot">
+        <span>Instrumented dummy</span>
+        <span class="rec"><i></i>REC</span>
+      </div>
+    </aside>
+
+    <aside class="panel panel-right report-panel" id="reportPanel" aria-label="Impact report" aria-hidden="true">
+      <div class="rp-head">
+        <span>IMPACT REPORT</span>
+        <button id="reportClose" class="report-close" type="button" aria-label="Close report and view scene">×</button>
+      </div>
+      <div class="rp-hero">
+        <div>
+          <div class="micro-label" id="reportTestLabel">TEST 01 · FRONTAL</div>
+          <div class="rp-grade" id="reportGrade">HEAVY DAMAGE</div>
+          <div class="stars" id="reportStars" aria-label="Severity rating"></div>
+        </div>
+        <div class="rp-score">
+          <span class="micro-label">CARNAGE SCORE</span>
+          <strong id="reportScore">0</strong>
+        </div>
+      </div>
+      <div class="rp-tags" id="reportTags"></div>
+      <div class="rp-grid">
+        <div><span>IMPACT SPEED</span><strong><b id="reportSpeed">0</b><small>KM/H</small></strong></div>
+        <div><span>PEAK DECEL</span><strong><b id="reportG">0.0</b><small>G</small></strong></div>
+        <div><span>DELTA-V</span><strong><b id="reportDv">0</b><small>KM/H</small></strong></div>
+        <div><span>MAX CRUSH</span><strong><b id="reportCrush">0</b><small>MM</small></strong></div>
+        <div><span>STRUCTURE DAMAGE</span><strong><b id="reportDamage">0</b><small>%</small></strong></div>
+        <div><span>IMPACTS</span><strong><b id="reportHits">0</b><small>EVENTS</small></strong></div>
+      </div>
+      <div class="rp-risk">
+        <div class="occ-head"><span class="micro-label">OCCUPANT INJURY RISK</span><strong id="reportRisk">HIGH</strong></div>
+        <div class="occ-track"><i id="reportRiskFill"></i></div>
+      </div>
+      <div class="rp-actions">
+        <button id="btnReplay" class="btn btn-primary" type="button">REPLAY <kbd>R</kbd></button>
+        <button id="btnWheel" class="btn" type="button">TAKE THE WHEEL</button>
+        <button id="btnNext" class="btn" type="button">NEXT TEST →</button>
+      </div>
+    </aside>
+
+    <div class="controls-hint" id="controlsHint">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows · drive</span>
+      <i></i>
+      <span><kbd>SPACE</kbd> handbrake</span>
+      <i></i>
+      <span><kbd>T</kbd> slow-mo</span>
+      <i></i>
+      <span><kbd>C</kbd> camera</span>
+      <i></i>
+      <span><kbd>R</kbd> reset</span>
+    </div>
+
+    <div class="touch-controls" id="touchControls" aria-label="Touch driving controls">
+      <div class="touch-group touch-steer">
+        <button class="touch-btn" data-touch="left" type="button" aria-label="Steer left">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5 1.8-1.8L11.6 12l4.7-4.7-1.8-1.8Z" fill="currentColor"/></svg>
+        </button>
+        <button class="touch-btn" data-touch="right" type="button" aria-label="Steer right">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5-1.8-1.8L12.4 12 7.7 7.3l1.8-1.8Z" fill="currentColor"/></svg>
+        </button>
+      </div>
+      <div class="touch-group touch-pedals">
+        <button class="touch-btn touch-small" data-touch="handbrake" type="button" aria-label="Handbrake"><span>HB</span></button>
+        <button class="touch-btn touch-brake" data-touch="down" type="button" aria-label="Brake and reverse"><span>BRK</span></button>
+        <button class="touch-btn touch-gas" data-touch="up" type="button" aria-label="Accelerate"><span>GO</span></button>
+      </div>
+    </div>
+
+    <div class="auto-banner" id="autoBanner">
+      <span class="auto-dot"></span>
+      <span id="autoBannerText">AUTO TEST ARMED · PRESS W OR TOUCH TO TAKE THE WHEEL</span>
+    </div>
+  </div>
+
+  <script src="js/core.js" defer></script>
+  <script src="js/physics.js" defer></script>
+  <script src="js/render-ground.js" defer></script>
+  <script src="js/render-world.js" defer></script>
+  <script src="js/scenarios.js" defer></script>
+  <script src="js/main.js" defer></script>
+</body>
+</html>
