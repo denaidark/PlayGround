@@ -104,8 +104,7 @@ export function validateV2Session(session) {
   return session
 }
 
-// V2 deep links carry the page origin as a path segment. A bare /session/:id
-// renders the client error page, so build the link from the public origin.
+// OpenCode 2.7 loads JS and WASM relative to the document root.
 export function v2SessionUrl(publicOrigin, sessionID) {
   if (!idPattern.test(sessionID)) throw new Error('Invalid session ID')
   const url = new URL(publicOrigin)
@@ -113,5 +112,5 @@ export function v2SessionUrl(publicOrigin, sessionID) {
     throw new Error('Require a bare public origin')
   }
   const origin = url.origin
-  return `${origin}/server/${Buffer.from(origin).toString('base64url')}/session/${sessionID}`
+  return `${origin}/?session=${sessionID}`
 }

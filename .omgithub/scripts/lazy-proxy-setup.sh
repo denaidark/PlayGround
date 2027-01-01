@@ -10,7 +10,11 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 : "${OPENCODE_BIN:?}" "${OPENCODE_WEB_DIR:?}"
 [[ "${OMGITHUB_HOST:-}" != colab ]] || exit 1
 tmp="${RUNNER_TEMP:-/tmp}"
-record() { LAZY_RESULT="$1" node -e 'const fs=require("fs"),f=process.env.OPENCODE_WEB_DIR+"/warp-status.json";let s={};try{s=JSON.parse(fs.readFileSync(f,"utf8"))}catch{}
+record() {
+  if [[ -n "$GENERAL" && "$1" != none ]]; then
+    cp "$tmp/warp/egress" "$OPENCODE_WEB_DIR/warp-ip" 2>/dev/null || true
+  fi
+  LAZY_RESULT="$1" node -e 'const fs=require("fs"),f=process.env.OPENCODE_WEB_DIR+"/warp-status.json";let s={};try{s=JSON.parse(fs.readFileSync(f,"utf8"))}catch{}
 fs.writeFileSync(f,JSON.stringify({...s,lazy:process.env.LAZY_RESULT}))' 2>/dev/null || true; }
 
 DEVICE=''

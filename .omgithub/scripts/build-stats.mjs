@@ -10,6 +10,9 @@ const readJson = (directory, name) => { try { return JSON.parse(readFileSync(joi
 export function buildStats(directory, now = Date.now()) {
   if (!directory) return {}
   const stats = {}
+  // start-opencode-serve clears opencode-proxy on a return to direct.
+  const ip = (readText(directory, 'opencode-proxy') && readText(directory, 'warp-ip')) || readText(directory, 'direct-ip')
+  if (ip) stats.worker_ip = ip
   const warp = readJson(directory, 'warp-status.json')
   if (warp && typeof warp === 'object') {
     stats.warp = { decision: warp.decision, result: warp.result }
