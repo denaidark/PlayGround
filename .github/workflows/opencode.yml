@@ -665,8 +665,8 @@ jobs:
           install -d -m 700 "$OPENCODE_WEB_DIR"
           # Exact runner commit for this run; build-stats reports it so the project can show it.
           printf '%s\n' "$RUNTIME_REF" > "$OPENCODE_WEB_DIR/runtime-ref.txt"
-          # Pinned: the image-history plugin targets the v2.2.5 plugin API (session.context, shell.create.before).
-          OPENCODE_VERSION="${OPENCODE_PINNED_VERSION:-2.2.5}"
+          # Pinned: the image-history plugin targets the v2.7.0 plugin API (session.context, shell.create.before).
+          OPENCODE_VERSION="${OPENCODE_PINNED_VERSION:-2.7.0}"
           [[ "$OPENCODE_VERSION" =~ ^2\.[0-9]+\.[0-9]+$ ]]
           /usr/bin/time -p curl --fail --silent --show-error --location https://opencode.ai/v2/install -o "$OPENCODE_WEB_DIR/install-v2.sh"
           /usr/bin/time -p bash "$OPENCODE_WEB_DIR/install-v2.sh" --version "$OPENCODE_VERSION" --no-modify-path

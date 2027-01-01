@@ -11,7 +11,7 @@ export function activityRecorder(dir, source, now = Date.now) {
     if (!sessionID || (cli ? row.sessionID : row.data?.sessionID) !== sessionID) return
     if (cli) {
       if (!/^(step_start|step_finish|tool_use|text|reasoning)$/.test(row.type) || row.part?.sessionID !== sessionID) return
-    } else if (!/^session\.(execution\.(started|succeeded)|step\.(started|streamed|ended)|(?:reasoning|text|tool\.input)\.(started|delta|ended)|tool\.(called|progress|success|failed))$/.test(row.type)) return
+    } else if (!/^session\.(execution\.(started|succeeded)|step\.(started|first-token|streamed|ended)|(?:reasoning|text|tool\.input)\.(started|delta|ended)|tool\.(called|progress|success|failed))$/.test(row.type)) return
     const at = cli ? row.timestamp : row.created
     if (!Number.isSafeInteger(at) || at <= last || at > now()) return
     const tmp = file + '.tmp'
