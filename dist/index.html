@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#080406" />
+    <meta name="description" content="HELLBREACH — Разлом Пекла. Ретро-шутер от первого лица: восемь волн демонов, дробовик «Молот» и плазмер «Жнец»." />
+    <title>HELLBREACH — Разлом Пекла</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%230b0507'/%3E%3Cpath d='M32 8l18 16-9 26-9-8-9 8-9-26z' fill='%23ff5a1e'/%3E%3Cpath d='M32 22l7 7-7 12-7-12z' fill='%23ffd58a'/%3E%3C/svg%3E" />
+    <link rel="preload" href="./fonts/RussoOne-400-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="./fonts/RussoOne-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" crossorigin src="./assets/index-ePrkcYRL.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dw2YQ51v.css">
+  </head>
+  <body>
+    <!-- ============================ ICON SPRITE ============================ -->
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.7-9.2C.7 8.4 2.6 4.5 6.4 4.5c2.2 0 3.9 1.2 5.6 3.3 1.7-2.1 3.4-3.3 5.6-3.3 3.8 0 5.7 3.9 4.1 7.3C19.5 16.4 12 21 12 21z" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z" /><path d="M12 7v10" opacity=".45" /></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" /></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3.2 2" /></symbol>
+      <symbol id="i-skull" viewBox="0 0 24 24"><path d="M12 3c-4.4 0-8 3.1-8 7.3 0 2.4 1.1 4.4 3 5.6V19h3v-2.2h4V19h3v-3.1c1.9-1.2 3-3.2 3-5.6C20 6.1 16.4 3 12 3z" /><circle cx="8.6" cy="11" r="1.7" fill="currentColor" stroke="none" /><circle cx="15.4" cy="11" r="1.7" fill="currentColor" stroke="none" /><path d="M12 14l-1.2 2.2h2.4z" fill="currentColor" stroke="none" /></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9 18h6" /></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1" /></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4v5h-5" /></symbol>
+      <symbol id="i-jump" viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6" /></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h15l-4-4M20 16H5l4 4" /></symbol>
+      <symbol id="i-fire" viewBox="0 0 24 24"><path d="M12 2c1 4.2 5.2 5.7 5.2 10.2a5.2 5.2 0 0 1-10.4 0c0-2.1 1-3.2 2-4.2.3 2 1 3 2 3 0-3.8 1-6.2 1.2-9z" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" /></symbol>
+      <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" /><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19" /></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" /></symbol>
+      <symbol id="i-mouse" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5" /><path d="M12 7v4" /></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2c3.2 4.5 7 6.8 7 11a7 7 0 0 1-14 0c0-2.3 1-3.8 2.4-5.2.4 1.8 1.2 2.7 2.3 3.2C9.7 7.5 10.6 4.5 12 2z" /><path d="M12 21a3.6 3.6 0 0 1-3.6-3.6c0-1.5.9-2.4 1.8-3.3.4 1.2 1.2 1.8 2 2.4.8-.9 1.4-1.9 1.6-3 1.2 1.2 1.8 2.5 1.8 4A3.6 3.6 0 0 1 12 21z" opacity=".55" /></symbol>
+    </svg>
+
+    <div id="app">
+      <canvas id="game" aria-label="Арена HELLBREACH"></canvas>
+      <div id="fx-vignette" aria-hidden="true"></div>
+      <div id="fx-scanlines" aria-hidden="true"></div>
+      <div id="fx-damage" aria-hidden="true"></div>
+      <div id="fx-lowhp" aria-hidden="true"></div>
+
+      <!-- ================================ HUD ================================ -->
+      <div id="hud" class="hud hidden" aria-hidden="true">
+        <div class="hud-top">
+          <div class="hud-wave">
+            <div class="eyebrow">СЕКТОР 13 · НИЖНИЙ КРУГ</div>
+            <div class="hud-wave-line">
+              <span class="hud-wave-num" id="hud-wave-num">ВОЛНА 01</span>
+              <span class="hud-wave-slash">/</span>
+              <span class="hud-wave-total">08</span>
+            </div>
+            <div class="hud-wave-name" id="hud-wave-name">ПЕРВАЯ КРОВЬ</div>
+            <div class="wave-meter"><div class="wave-meter-fill" id="wave-meter-fill"></div></div>
+            <div class="hud-wave-status"><span class="pulse-dot"></span><span id="hud-status">ОСТАЛОСЬ 06</span></div>
+          </div>
+
+          <div class="hud-score">
+            <div class="hud-score-main">
+              <span class="hud-label">СЧЁТ</span>
+              <span id="hud-score">000 000</span>
+            </div>
+            <div class="hud-score-sub">
+              <span><svg class="ico"><use href="#i-clock" /></svg><b id="hud-time">00:00</b></span>
+              <span><svg class="ico"><use href="#i-skull" /></svg><b id="hud-kills">0</b></span>
+              <span class="hud-combo" id="hud-combo">×1.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="boss-bar" id="boss-bar" aria-hidden="true">
+          <div class="boss-head">
+            <span class="boss-title"><svg class="ico"><use href="#i-flame" /></svg> ВЛАДЫКА БЕЗДНЫ</span>
+            <span class="boss-phase" id="boss-phase">ФАЗА I</span>
+          </div>
+          <div class="boss-track"><div class="boss-fill" id="boss-fill"></div><div class="boss-notch" style="left:50%"></div><div class="boss-notch" style="left:30%"></div><div class="boss-notch" style="left:70%"></div></div>
+        </div>
+
+        <div id="crosshair" class="crosshair">
+          <span class="ch ch-t"></span>
+          <span class="ch ch-r"></span>
+          <span class="ch ch-b"></span>
+          <span class="ch ch-l"></span>
+          <span class="ch-dot"></span>
+          <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div id="damage-dir" class="damage-dir"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3L34 30l-14-8-14 8z" /></svg></div>
+
+        <div class="pickup-feed" id="pickup-feed" aria-live="polite"></div>
+
+        <div class="hud-center-hint" id="reload-hint"><span class="keycap">R</span><span>ПЕРЕЗАРЯДКА</span></div>
+
+        <div class="hud-bottom">
+          <div class="hud-stat stat-health" id="stat-health">
+            <div class="stat-icon"><svg class="ico"><use href="#i-heart" /></svg></div>
+            <div class="stat-body">
+              <div class="stat-head"><span class="hud-label">ЗДОРОВЬЕ</span><span class="stat-num" id="hud-hp">100</span></div>
+              <div class="stat-track"><div class="stat-fill" id="hp-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="hud-stat stat-armor" id="stat-armor">
+            <div class="stat-icon"><svg class="ico"><use href="#i-shield" /></svg></div>
+            <div class="stat-body">
+              <div class="stat-head"><span class="hud-label">БРОНЯ</span><span class="stat-num" id="hud-armor">0</span></div>
+              <div class="stat-track"><div class="stat-fill" id="armor-fill"></div></div>
+            </div>
+          </div>
+
+          <div class="hud-weapon">
+            <div class="weapon-slots" role="group" aria-label="Оружие">
+              <button class="weapon-slot active" data-weapon="0" aria-label="Дробовик Молот">
+                <span class="slot-key">1</span>
+                <span class="slot-art slot-art-shotgun" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="slot-name">МОЛОТ</span>
+              </button>
+              <button class="weapon-slot" data-weapon="1" aria-label="Плазмер Жнец">
+                <span class="slot-key">2</span>
+                <span class="slot-art slot-art-plasma" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="slot-name">ЖНЕЦ</span>
+              </button>
+            </div>
+            <div class="ammo-block">
+              <div class="ammo-top">
+                <div class="ammo-label"><span id="hud-weapon-name">ДРОБОВИК «МОЛОТ»</span><span class="ammo-type" id="hud-ammo-label">КАРТЕЧЬ</span></div>
+                <div class="ammo-numbers"><span id="hud-ammo">06</span><span class="ammo-sep">/</span><span id="hud-reserve">36</span></div>
+              </div>
+              <div class="reload-track"><div class="reload-fill" id="reload-fill"></div></div>
+            </div>
+            <div class="sigil-portrait" title="Печать разлома"><img id="hud-sigil" alt="" /></div>
+          </div>
+        </div>
+
+        <button class="icon-btn hud-pause" id="btn-hud-pause" aria-label="Пауза" title="Пауза (Esc)"><svg class="ico fill"><use href="#i-pause" /></svg></button>
+
+        <!-- wave banner -->
+        <div class="wave-banner" id="wave-banner" aria-live="polite">
+          <div class="wb-side" id="wb-side">ВОЛНА</div>
+          <div class="wb-num" id="wb-num">01</div>
+          <div class="wb-copy">
+            <div class="wb-title" id="wb-title">ПЕРВАЯ КРОВЬ</div>
+            <div class="wb-sub" id="wb-sub">Бесы почуяли твой запах</div>
+          </div>
+          <div class="wb-total"><span>/</span>08</div>
+        </div>
+
+        <div class="toast" id="toast" role="status">
+          <span class="toast-mark"><svg class="ico"><use href="#i-flame" /></svg></span>
+          <span class="toast-copy"><b id="toast-title">—</b><small id="toast-sub">—</small></span>
+        </div>
+
+        <!-- ============================ TOUCH UI ============================ -->
+        <div class="touch-ui" id="touch-ui">
+          <div class="touch-look" id="touch-look" aria-hidden="true"></div>
+          <div class="touch-stick" id="touch-stick" aria-label="Джойстик движения">
+            <div class="stick-ring"></div>
+            <div class="stick-knob" id="touch-knob"><i></i></div>
+          </div>
+          <div class="touch-actions">
+            <button class="tbtn tbtn-reload" data-touch="reload" aria-label="Перезарядка"><svg class="ico"><use href="#i-reload" /></svg></button>
+            <button class="tbtn tbtn-switch" data-touch="switch" aria-label="Сменить оружие"><svg class="ico"><use href="#i-swap" /></svg></button>
+            <button class="tbtn tbtn-jump" data-touch="jump" aria-label="Прыжок"><svg class="ico"><use href="#i-jump" /></svg></button>
+            <button class="tbtn tbtn-fire" data-touch="fire" aria-label="Огонь"><svg class="ico fill"><use href="#i-fire" /></svg><span>ОГОНЬ</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =============================== MENU ================================ -->
+      <section id="menu" class="screen menu-screen hidden" aria-label="Главное меню">
+        <div class="menu-shade" aria-hidden="true"></div>
+        <div class="menu-inner">
+          <div class="menu-hero">
+            <div class="eyebrow menu-eyebrow"><span class="live-dot"></span> ПОЛИГОН 13 · НИЖНИЙ КРУГ · СИГНАЛ АКТИВЕН</div>
+            <h1 class="logo" aria-label="Hellbreach">
+              <span class="logo-hell">HELL</span><span class="logo-breach">BREACH</span>
+            </h1>
+            <div class="logo-ru"><span>РАЗЛОМ</span><i></i><span>ПЕКЛА</span></div>
+            <p class="menu-tagline">Восемь волн. Четыре врата. Один выход — <b>через них.</b></p>
+
+            <div class="menu-cta">
+              <button id="btn-start" class="btn btn-primary btn-hero" aria-label="Play">
+                <span class="btn-icon"><svg class="ico fill"><use href="#i-play" /></svg></span>
+                <span class="btn-text"><b>НАЧАТЬ СПУСК</b><small>ВОЙТИ В АРЕНУ</small></span>
+                <span class="btn-key">ENTER</span>
+              </button>
+              <div class="menu-secondary">
+                <button id="btn-help" class="btn btn-ghost"><span>КАК ИГРАТЬ</span></button>
+                <button id="btn-settings" class="btn btn-ghost"><svg class="ico"><use href="#i-gear" /></svg><span>НАСТРОЙКИ</span></button>
+              </div>
+            </div>
+
+            <div class="menu-diff">
+              <div class="section-label"><span>СЛОЖНОСТЬ</span><i></i></div>
+              <div class="diff-row" id="diff-row" role="group" aria-label="Сложность">
+                <button class="diff-btn" data-diff="recruit" aria-pressed="false"><b>СТАЖЁР</b><small>Для первого спуска в Пекло</small></button>
+                <button class="diff-btn active" data-diff="veteran" aria-pressed="true"><b>ВЕТЕРАН</b><small>Честный бой. Картечь решает</small></button>
+                <button class="diff-btn" data-diff="nightmare" aria-pressed="false"><b>КОШМАР</b><small>Они быстрее. Они злее. Ты — нет</small></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-best glass-card" id="menu-best">
+            <div class="best-head"><svg class="ico"><use href="#i-trophy" /></svg><span>ЛУЧШИЙ РЕЗУЛЬТАТ</span></div>
+            <div class="best-score" id="best-score">— — —</div>
+            <div class="best-meta" id="best-meta">Рекорд ещё не установлен</div>
+          </div>
+        </div>
+
+        <div class="menu-bottom">
+          <div class="menu-controls">
+            <span><kbd>WASD</kbd> движение</span>
+            <span><kbd>МЫШЬ</kbd> обзор</span>
+            <span><kbd>ЛКМ</kbd> огонь</span>
+            <span><kbd>R</kbd> перезарядка</span>
+            <span><kbd>1</kbd><kbd>2</kbd> оружие</span>
+            <span><kbd>SHIFT</kbd> бег</span>
+            <span><kbd>ПРОБЕЛ</kbd> прыжок</span>
+          </div>
+          <div class="menu-facts">
+            <span><b>8</b> ВОЛН</span><i></i><span><b>4</b> ТИПА ДЕМОНОВ</span><i></i><span><b>2</b> ОРУЖИЯ</span><i></i><span><b>0</b> ПОЩАДЫ</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================== PAUSE =============================== -->
+      <section id="pause" class="screen modal-screen pause-screen hidden" aria-label="Пауза">
+        <div class="modal-card pause-card">
+          <div class="eyebrow">СИГНАЛ ПРИОСТАНОВЛЕН</div>
+          <h2 class="modal-title">ПАУЗА</h2>
+          <div class="pause-stats">
+            <div><span>ВОЛНА</span><b id="pause-wave">01 / 08</b></div>
+            <div><span>СЧЁТ</span><b id="pause-score">0</b></div>
+            <div><span>ВРЕМЯ</span><b id="pause-time">00:00</b></div>
+          </div>
+          <div class="pause-actions">
+            <button id="btn-resume" class="btn btn-primary"><span class="btn-icon"><svg class="ico fill"><use href="#i-play" /></svg></span><span class="btn-text"><b>ПРОДОЛЖИТЬ</b><small>ВЕРНУТЬСЯ В БОЙ</small></span></button>
+            <div class="pause-grid">
+              <button id="btn-pause-settings" class="btn btn-ghost"><svg class="ico"><use href="#i-gear" /></svg><span>НАСТРОЙКИ</span></button>
+              <button id="btn-pause-help" class="btn btn-ghost"><span>УПРАВЛЕНИЕ</span></button>
+              <button id="btn-pause-restart" class="btn btn-ghost"><svg class="ico"><use href="#i-reload" /></svg><span>НАЧАТЬ ЗАНОВО</span></button>
+              <button id="btn-pause-menu" class="btn btn-ghost btn-danger"><span>ВЫЙТИ В МЕНЮ</span></button>
+            </div>
+          </div>
+          <div class="pause-keys">Esc — продолжить · Мышь и WASD — бой · На телефоне — экранные кнопки</div>
+        </div>
+      </section>
+
+      <!-- ================================ END ================================ -->
+      <section id="end" class="screen modal-screen end-screen hidden" aria-label="Результаты">
+        <div class="end-card">
+          <div class="eyebrow" id="end-eyebrow">РИТУАЛ ЗАВЕРШЁН</div>
+          <h2 class="end-title" id="end-title">ПЕКЛО ПАЛО</h2>
+          <p class="end-sub" id="end-sub">Владыка Бездны повержен. Врата захлопнулись за твоей спиной.</p>
+          <div class="end-stats">
+            <div class="end-stat end-stat-main"><span>СЧЁТ</span><b id="end-score">0</b><small id="end-diff">ВЕТЕРАН ×1.0</small></div>
+            <div class="end-stat"><span>ВОЛНА</span><b id="end-wave">08 / 08</b></div>
+            <div class="end-stat"><span>УБИТО</span><b id="end-kills">0</b></div>
+            <div class="end-stat"><span>ТОЧНОСТЬ</span><b id="end-acc">0%</b></div>
+            <div class="end-stat"><span>ВРЕМЯ</span><b id="end-time">00:00</b></div>
+            <div class="end-stat"><span>ЛУЧШАЯ СЕРИЯ</span><b id="end-combo">×1.0</b></div>
+          </div>
+          <div class="end-best" id="end-best">НОВЫЙ РЕКОРД!</div>
+          <div class="end-actions">
+            <button id="btn-again" class="btn btn-primary"><span class="btn-icon"><svg class="ico fill"><use href="#i-reload" /></svg></span><span class="btn-text"><b>СНОВА В БОЙ</b><small>ПОВТОРИТЬ СПУСК</small></span></button>
+            <button id="btn-end-menu" class="btn btn-ghost"><span>В МЕНЮ</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== SETTINGS ============================= -->
+      <section id="settings-modal" class="screen modal-screen sub-modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <div class="modal-card settings-card">
+          <div class="modal-head">
+            <div><div class="eyebrow">КОНФИГУРАЦИЯ</div><h2 class="modal-title" id="settings-title">НАСТРОЙКИ</h2></div>
+            <button id="btn-settings-close" class="icon-btn" aria-label="Закрыть настройки"><svg class="ico"><use href="#i-close" /></svg></button>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label"><span>ЧУВСТВИТЕЛЬНОСТЬ МЫШИ</span><small>Обзор и прицеливание</small></div>
+            <div class="setting-control"><input id="set-sens" type="range" min="0.3" max="2.5" step="0.05" value="1" aria-label="Чувствительность" /><output id="set-sens-val">1.00</output></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label"><span>ОБЩАЯ ГРОМКОСТЬ</span><small>Оружие, демоны, окружение</small></div>
+            <div class="setting-control"><input id="set-volume" type="range" min="0" max="100" step="1" value="82" aria-label="Общая громкость" /><output id="set-volume-val">82</output></div>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label"><span>МУЗЫКА</span><small>Индустриальный саундтрек</small></div>
+            <div class="setting-control"><input id="set-music" type="range" min="0" max="100" step="1" value="58" aria-label="Громкость музыки" /><output id="set-music-val">58</output></div>
+          </div>
+          <div class="setting-row setting-toggle-row">
+            <div class="setting-label"><span>ЗВУК</span><small>Полное отключение audio</small></div>
+            <button id="set-mute" class="toggle-btn" role="switch" aria-checked="false" aria-label="Отключить звук"><span class="toggle-knob"></span><span class="toggle-text">ВКЛ</span></button>
+          </div>
+          <div class="settings-foot">
+            <button id="btn-settings-defaults" class="btn btn-ghost btn-small">СБРОСИТЬ</button>
+            <button id="btn-settings-done" class="btn btn-primary btn-small"><span class="btn-text"><b>ГОТОВО</b></span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================ HELP =============================== -->
+      <section id="help-modal" class="screen modal-screen sub-modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+        <div class="modal-card help-card">
+          <div class="modal-head">
+            <div><div class="eyebrow">ПОЛЕВОЙ УСТАВ</div><h2 class="modal-title" id="help-title">КАК ИГРАТЬ</h2></div>
+            <button id="btn-help-close" class="icon-btn" aria-label="Закрыть справку"><svg class="ico"><use href="#i-close" /></svg></button>
+          </div>
+          <div class="help-cols">
+            <div class="help-col">
+              <div class="section-label"><span>УПРАВЛЕНИЕ</span><i></i></div>
+              <ul class="key-list">
+                <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / стрелки</span><b>Движение</b></li>
+                <li><span><kbd>МЫШЬ</kbd></span><b>Обзор и прицел</b></li>
+                <li><span><kbd>ЛКМ</kbd></span><b>Огонь</b></li>
+                <li><span><kbd>SHIFT</kbd></span><b>Бег</b></li>
+                <li><span><kbd>ПРОБЕЛ</kbd></span><b>Прыжок</b></li>
+                <li><span><kbd>R</kbd></span><b>Перезарядка</b></li>
+                <li><span><kbd>1</kbd><kbd>2</kbd> / <kbd>Q</kbd> / колесо</span><b>Смена оружия</b></li>
+                <li><span><kbd>ESC</kbd> / <kbd>P</kbd></span><b>Пауза</b></li>
+              </ul>
+              <div class="help-tip"><b>На телефоне:</b> левый джойстик — движение, свайп справа — обзор, кнопка <svg class="ico fill"><use href="#i-fire" /></svg> — огонь. Кнопки перезарядки, смены оружия и прыжка — над ней.</div>
+            </div>
+            <div class="help-col">
+              <div class="section-label"><span>БЕСТИАРИЙ</span><i></i></div>
+              <div class="bestiary">
+                <div class="beast"><span class="beast-tag">01</span><div><b>БЕС</b><small>Мечет огненные сгустки и бьёт когтями. Уклоняйся вбок и добивай картечью.</small></div></div>
+                <div class="beast"><span class="beast-tag">02</span><div><b>ГОНЧАЯ</b><small>Быстрая тварь с рывком. Стреляй навстречу или отпрыгивай в сторону.</small></div></div>
+                <div class="beast"><span class="beast-tag">03</span><div><b>ГРОМИЛА</b><small>Сокрушает землю по площади. Не стой рядом, когда он поднимает кулаки.</small></div></div>
+                <div class="beast"><span class="beast-tag">04</span><div><b>ВЛАДЫКА БЕЗДНЫ</b><small>Веер огня, призыв свиты и ярость на половине здоровья. Бей в голову из плазмера.</small></div></div>
+              </div>
+              <div class="help-tip"><b>Совет:</b> между волнами арена сбрасывает припасы. Аптечки и броня не подбираются при полном запасе — возвращайся за ними позже.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== LOADING ============================== -->
+      <div id="loading" class="loading-screen">
+        <div class="loading-mark"><svg class="ico fill"><use href="#i-flame" /></svg></div>
+        <div class="loading-title">HELLBREACH</div>
+        <div class="loading-sub" id="loading-sub">РОЗЖИГАЕМ ПЕЧЬ ПЕКЛА…</div>
+        <div class="loading-track"><div class="loading-fill" id="loading-fill"></div></div>
+      </div>
+    </div>
+
+  </body>
+</html>
