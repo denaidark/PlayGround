@@ -89,7 +89,7 @@ Neon car soccer in a floodlit arena, with blue and orange goals and a two-minute
 
 ## Work in progress
 
-[#4 Make racing game 3d · Source](https://github.com/denaidark/PlayGround/tree/opencode-checkpoints/4) · [#3 Make tribes 3d game · Source](https://github.com/denaidark/PlayGround/tree/opencode-checkpoints/3)
+[#12 3D-шутер в стиле Doom с волнами демонов · Source](https://github.com/denaidark/PlayGround/tree/opencode-checkpoints/12) · [#4 Make racing game 3d · Source](https://github.com/denaidark/PlayGround/tree/opencode-checkpoints/4) · [#3 Make tribes 3d game · Source](https://github.com/denaidark/PlayGround/tree/opencode-checkpoints/3)
 
 ---
 
